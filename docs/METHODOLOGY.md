@@ -1,0 +1,85 @@
+# Methodology
+
+## Approach
+
+I read the assignment as a request for a complete, reviewable outreach loop rather than a bulk mailer: capture a candidate's background, help them choose relevant founders, show the basis for relevance, draft a personal note they control, and keep track of the next step. Mapped's public product flow presents these stages in that order: background, ranked people, profile context, email review, then tracking. Relay keeps that sequence but adapts the people directory to Indian startup founders.
+
+I built Relay as a local-first React app. The starting profile is fictional demonstration data and is editable. A quick tour links directly to profile editing, a sourced founder profile, and an example draft. The founder drawer separates company facts from the relevance rationale and links to its source. The email composer is editable; saving and “Mark sent” update a local outreach list only. Contacts can move through Draft, Sent, Replied, Conversation booked, and Closed, with editable notes and next steps. The application never connects to a mailbox and has no real founder emails.
+
+The brief was intentionally minimal, so I chose to optimize for trust and a demonstrable end-to-end flow. The first sample is small enough to inspect record by record. I used a deterministic keyword overlap score rather than a hosted language model: the input and output are explainable, cheap, and easy to change. All profile and pipeline state is stored in browser `localStorage` for this prototype.
+
+## Data sourcing
+
+The sample has **7 startups and 7 founder profiles**. I chose a cross-section of Indian technology companies where a public company or institutional page names a founder and gives enough business context to make a grounded opening relevant to a candidate interested in engineering, AI, product, consumer technology, or infrastructure. To avoid a sample dominated by household names, I replaced two mature-company examples with Rowboat Labs (YC Summer 2024) and Cardboard (YC Winter 2026). This is still a product demo sample, not a claim that every company is early stage or currently hiring. I prioritized first-party company or accelerator profiles and did not copy contact details.
+
+| Company | Public founder source | Why included |
+| --- | --- | --- |
+| Sarvam AI | [Sarvam — About us](https://www.sarvam.ai/about-us) | Indian-language AI and developer tools |
+| Atlan | [Atlan — Prukalpa Sankar profile](https://atlan.com/context-and-chaos/experts/prukalpa-sankar/) | Data infrastructure and AI context |
+| Pixxel | [Pixxel — Team](https://www.pixxel.space/team) | Space, satellite data and engineering |
+| Rowboat Labs | [Y Combinator — Rowboat Labs](https://www.ycombinator.com/companies/rowboat-labs) | Early-stage open-source AI coworker; YC Summer 2024 |
+| Cardboard | [Y Combinator — Cardboard](https://www.ycombinator.com/companies/cardboard) | Early-stage AI creative software; YC Winter 2026 |
+| Ather Energy | [IIT Madras Research Park — Ather](https://respark.iitm.ac.in/Ather-Energy) | Connected mobility and hardware/software |
+| Zepto | [Zepto — Governance](https://investors.zepto.com/governance/) | Consumer commerce and real-time operations |
+
+In a production database I would maintain provenance per field, capture the page URL and retrieval date, periodically re-check role/company status, and remove or correct records when a source changes. I would source companies from official accelerator portfolios, company websites, public filings, and ecosystem directories whose terms permit reuse. I would manually sample-check each record and filter by a candidate's stated sector and work preferences rather than labeling companies “good” based on funding alone.
+
+## Email-finding method
+
+This sample deliberately contains **zero founder email addresses**. I would not infer and present an address as verified from a guessed company pattern. A real workflow would:
+
+1. Check the founder's company bio, press contact, or a public founder-authored page for an explicitly published professional contact channel.
+2. If none is published, use a reputable business email finder by founder name and company domain. Store the provider, retrieval time, match confidence, and source separately from the public profile.
+3. Verify the candidate address with the provider's verifier immediately before it becomes eligible to send. Discard invalid results, treat catch-all/unknown results as unverified, and never silently turn an inferred pattern into a “verified” status.
+4. Require the user to inspect the address and note, then use an opt-in mailbox integration with sensible send limits, bounce handling, and suppression/stop controls. Keep an unsubscribe/contact preference and deletion path.
+
+For a benchmark, Hunter's public pricing page currently lists a free plan with 50 credits/month and a Starter plan at **US$34/month with 2,000 credits/month**. Hunter states that Email Finder costs one credit per address found and includes verification at no extra credit. At the Starter plan's nominal quota allocation, 1,000 successful finder results would consume half the monthly credits, or about **US$17 per 1,000** if the subscription cost is allocated linearly. That is a planning estimate, not a one-off checkout price; actual yield depends on how many named founders have a result, and plans/prices can change. See [Hunter pricing](https://hunter.io/pricing/) and [Hunter's credit rules](https://help.hunter.io/en/articles/15921145-faqs-about-finding-emails-in-hunter).
+
+I would initially avoid an extra verifier if the finder provides current verification. If a second independent verifier were required, I would price that separately and compare results on a small consented/public sample before choosing. I would not claim a cost per 1,000 verified contacts without measuring the provider's success rate on the actual target population.
+
+## Matching and personalisation
+
+The prototype uses a transparent heuristic: each founder has a small list of company themes (for example, AI, developer tools, consumer, software, or hardware). The app checks those terms against the candidate's saved skills, interests, goal, study/work context, and description, then assigns 45 points plus 11 for each matching theme, capped at 99. It ranks the sample by that score. The profile drawer explains fit in plain language. The static fit tags and written rationale are editorial sample content, not a claim that the founder shares the candidate's background.
+
+The first email draft includes the candidate's editable profile, a public company fact, and an ask for a short conversation. It avoids pretending to know the founder, inventing a mutual contact, asserting that the company is hiring, or claiming a shared school or hometown. A production version should attach source snippets and confidence to every generated factual sentence, let the user remove claims, and use a model only to phrase retrieved facts. User review stays mandatory.
+
+## Tools and AI used
+
+- React and Vite provide a small, key-free local web app.
+- Browser `localStorage` persists profile, drafts, and demo status on one device.
+- No generative AI API is called at runtime. Ranking and draft generation are deterministic, so users can inspect why a result appears and avoid unsupported AI claims.
+- Public web research was used to find first-party company/founder pages for the sample and to check current Hunter pricing mechanics.
+
+## Tech stack and architecture
+
+The app is a Vite-served React single-page application. `data/founders.js` contains the reviewed sample records, profile defaults, source links, and matching themes. `src/App.jsx` owns navigation, profile edits, ranking, drawers, message drafts, and pipeline state. `src/styles.css` contains responsive layout, focus states, and reduced-motion handling. `localStorage` is the only persistence layer.
+
+This is suitable for a no-key assignment demo and can be hosted as a static site. A real multi-user product would add authentication, a relational database for profiles/companies/outreach, a source/provenance ingestion pipeline, a queue for refresh and verification jobs, encrypted mailbox OAuth tokens, and an audited sending service with per-user quotas. Secret-bearing integrations must live server-side; never in a client bundle or repository.
+
+## Costs
+
+The assignment demo costs **US$0** to run locally after installing dependencies. It uses no paid model, paid database, mail provider, or API. A static host can serve the built files on its free tier, subject to that host's current limits. The custom domain, if desired, is a separate variable cost.
+
+For contact research, the present estimate is about **US$17 per 1,000 successful finder results** using half of Hunter Starter's published US$34 monthly price and 1,000 of its 2,000 credits. The free allowance can cover a tiny experiment but not a repeatable 1,000-contact run. This excludes manual research time, email sending infrastructure, and taxes. The rate should be re-checked at purchase time.
+
+At scale, costs would be driven less by draft generation than by maintaining current, permission-respecting company data, email discovery/verification, deliverability, customer support, and compliance. I would monitor cost per verified reachable founder and cost per meaningful reply, not just raw records or sends. For this prototype there is no inference cost because no model runs.
+
+## Limitations and trade-offs
+
+- Seven manually reviewed records demonstrate the flow but do not create meaningful market coverage.
+- The sample spans established firms as well as younger companies; it is not a curated list of currently hiring startups.
+- Fit is keyword overlap. It does not understand skill depth, role requirements, availability, or nuanced company culture. The displayed score is a navigation aid, not a probability of response.
+- Company descriptions and fit rationales are short editorial summaries; the prototype does not store quote-level evidence or automatically refresh facts.
+- No resume parser, live database search, verified email, Gmail/Outlook integration, send scheduling, reply sync, or unsubscribe system is implemented.
+- Outreach state is local to one browser and has no backup or multi-device sync.
+- “Mark sent” is explicitly a demo status, not an email action.
+
+I cut broad scraping, speculative email patterns, autonomous sending, and LLM-generated factual personalization. For this assignment, inspectability and honest boundaries matter more than a large but weakly sourced directory.
+
+## Beyond the product (brownie points)
+
+I would evolve Relay from a list of names into a career conversation workspace. A candidate could map what they want to learn, compare startup teams by product area and stage, prepare a concise “why this company” note, and track conversations and referrals without turning the experience into a spam sequence tool.
+
+The next experiments would be: (1) interview 8–10 early-career builders about how they choose who to contact; (2) measure whether a sourced reason improves draft acceptance and reply quality over a blank template; (3) expand one sector's founder sample to 50 profiles with two-person source review; and (4) test email discovery on a small sample, logging verified yield, cost, bounce rate, and corrections. I would define success as useful conversations per thoughtful, reviewed outreach, with opt-out and complaint rates as guardrails.
+
+For scale, I would use scheduled ingestion from sources that explicitly permit it, deduplication on company domains, a field-level provenance ledger, freshness checks, and a human correction queue. Personal data access would be minimized; source, confidence, last-verified timestamp, and deletion status would be visible to the user. Recommendations should avoid ranking people by sensitive personal attributes and should explain which candidate-provided preferences drove each match.
