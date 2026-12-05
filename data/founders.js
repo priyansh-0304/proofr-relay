@@ -58,7 +58,9 @@ export const founders = [
 ];
 
 export const starterProfile = {
-  name: 'Aarav Shah', title: 'Final-year computer science student', school: 'VIT',
-  skills: 'React, TypeScript, Python, product engineering', interests: 'AI products, developer tools, consumer tech',
-  goal: 'Full-stack engineering internship', about: 'I like building useful products end to end and learning from small teams.'
+  name: 'Priyansh Arora', title: 'B.Tech in Information Technology', school: 'Jaypee Institute of Information Technology, Noida',
+  skills: 'Python, Go, JavaScript, Java, C/C++, SQL, React, FastAPI, PostgreSQL, pgvector, RAG, hybrid retrieval (BM25/RRF), embeddings, LangGraph, MCP, Pydantic, XGBoost, SHAP, TensorFlow, Docker, GitHub Actions, pytest',
+  interests: 'Applied AI, agentic systems, RAG and retrieval, developer tools, full-stack products',
+  goal: 'Full-stack / AI engineering internship',
+  about: 'I completed a web development internship at AKS Media, building responsive WordPress sites and supporting production updates. My projects include RAG/document intelligence systems, hybrid retrieval evaluation, and human-in-the-loop MCP/LangGraph workflows. I care about measurable quality, reliable behavior, and clear engineering trade-offs.'
 };

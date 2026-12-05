@@ -16,6 +16,21 @@ const icons = {
 };
 const initials = (name) => name.split(' ').map(x => x[0]).slice(0, 2).join('');
 const load = (key, fallback) => { try { return JSON.parse(localStorage.getItem(key)) ?? fallback; } catch { return fallback; } };
+const legacyDemoName = 'Aarav Shah';
+const loadProfile = () => {
+  const saved = load('relay-profile', null);
+  if (!saved || saved.name === legacyDemoName) return starterProfile;
+  return { ...starterProfile, ...saved };
+};
+const loadTheme = () => {
+  const themeVersion = localStorage.getItem('relay-theme-version');
+  if (themeVersion !== '2') {
+    localStorage.setItem('relay-theme-version', '2');
+    localStorage.setItem('relay-theme', JSON.stringify('dark'));
+    return 'dark';
+  }
+  return load('relay-theme', 'dark');
+};
 const rankForProfile = (founder, profile) => {
   const text = Object.values(profile).join(' ').toLowerCase();
   const hits = founder.matchTerms.filter(term => text.includes(term)).length;
@@ -23,7 +38,7 @@ const rankForProfile = (founder, profile) => {
 };
 
 export default function App() {
-  const [profile, setProfile] = useState(() => load('relay-profile', starterProfile));
+  const [profile, setProfile] = useState(loadProfile);
   const [outreach, setOutreach] = useState(() => load('relay-outreach', {}));
   const [page, setPage] = useState('discover');
   const [query, setQuery] = useState('');
@@ -33,7 +48,7 @@ export default function App() {
   const [editingProfile, setEditingProfile] = useState(false);
   const [showTour, setShowTour] = useState(false);
   const [toast, setToast] = useState('');
-  const [theme, setTheme] = useState(() => load('relay-theme', 'light'));
+  const [theme, setTheme] = useState(loadTheme);
 
   const changeProfile = (next) => { setProfile(next); localStorage.setItem('relay-profile', JSON.stringify(next)); };
   const changeOutreach = (next) => { setOutreach(next); localStorage.setItem('relay-outreach', JSON.stringify(next)); };
@@ -87,7 +102,7 @@ export default function App() {
         </section>
         <section className="stat-strip"><div><strong>07</strong><span>founders in this sample</span></div><div><strong>07</strong><span>sectors to explore</span></div><div><strong>{sentCount.toString().padStart(2,'0')}</strong><span>conversations started</span></div><div className="sample-callout"><span className="spark">✳</span><span>Built around a real, cited sample.<br/><b>Every match shows its reasoning.</b></span></div></section>
         <section className="directory-section">
-          <div className="section-heading"><div><h2>People worth knowing</h2><p>Matched to your interests and the work their companies do.</p></div><span className="sort-label">BEST FIT <span>⌄</span></span></div>
+          <div className="section-heading"><div><h2>People worth knowing</h2><p>Matched to your interests and the work their companies do.</p></div></div>
           <div className="filter-row"><label className="search-box">{icons.search}<input value={query} onChange={e => setQuery(e.target.value)} placeholder="Search founders or companies" aria-label="Search founders"/></label><div className="sector-filter"><label htmlFor="sector">Sector</label><select id="sector" value={sector} onChange={e => setSector(e.target.value)}>{sectors.map(s => <option key={s}>{s}</option>)}</select></div><span className="result-count">{filtered.length} people</span></div>
           <div className="founder-list">{filtered.map((f, i) => {
             const outreachStatus = outreach[f.id]?.status;
@@ -96,7 +111,7 @@ export default function App() {
             return <article className="founder-row" key={f.id}>
               <div className="rank-num">{String(i + 1).padStart(2,'0')}</div><div className="founder-avatar" style={{'--avatar': f.color}}>{f.initials}</div>
               <button className="founder-main" onClick={() => setPerson(f)}><strong>{f.name}</strong><span>{f.role} <i>at</i> <b>{f.company}</b></span><small>{f.city} <span>·</span> {f.sector}</small></button>
-              <div className="fit-column"><div className="fit-score"><span>{f.score}</span><div className="score-track"><i style={{width:`${f.score}%`}}/></div><small>FIT</small></div><div className="fit-reason">{f.fit[0]} <span>+</span> {f.fit[1]}</div></div>
+              <div className="fit-column"><div className="fit-score"><span>{f.score}%</span><div className="score-track"><i style={{width:`${f.score}%`}}/></div><small>FIT</small></div><div className="fit-reason">{f.fit[0]} <span>+</span> {f.fit[1]}</div></div>
               <div className="row-action">{sent ? <button className="sent-chip" onClick={() => setPage('outreach')}>{icons.check} {statusLabel}</button> : drafted ? <button className="draft-chip" onClick={() => openDraft(f)}>Draft ready</button> : <button className="view-button" onClick={() => setPerson(f)}>View profile {icons.arrow}</button>}</div>
             </article>;
           })}{filtered.length === 0 && <div className="empty-state">No founders match that search. Try a different name or sector.</div>}</div>

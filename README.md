@@ -24,7 +24,7 @@ Open the local URL printed by Vite. For a production build, run `npm run build`;
 5. Choose **Write a thoughtful note**, edit the subject and message, then save a draft or mark it sent in the demo.
 6. Visit **Outreach** to update a contact's status, add context, and record a next step.
 
-The default candidate is fictional sample data. All profile, theme, and outreach state is stored in your browser's `localStorage`. **Mark sent** only updates local demo state; Relay does not send email. The sample contains no founder email addresses. There are no API keys or paid APIs.
+The default profile is based on the candidate's resume; email and phone are not included. Profile edits, theme, and outreach state are stored in that browser's `localStorage`. **Mark sent** only updates local demo state; Relay does not send email. The sample contains no founder email addresses. There are no API keys or paid APIs.
 
 ## Product decisions
 
@@ -37,7 +37,7 @@ The default candidate is fictional sample data. All profile, theme, and outreach
 
 ```text
 src/                 React app and styles
-data/founders.js     Small sourced startup/founder dataset + fictional profile
+data/founders.js     Small sourced founder dataset + editable candidate profile
 docs/METHODOLOGY.md  Assignment methodology and trade-offs
 ```
 
