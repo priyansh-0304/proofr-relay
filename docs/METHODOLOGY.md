@@ -26,11 +26,15 @@ In a production database I would maintain provenance per field, capture the page
 
 ## Email-finding method
 
-This sample deliberately contains **zero founder email addresses**. I would not infer and present an address as verified from a guessed company pattern. A real workflow would:
+Relay now includes a small manual discovery pilot rather than pretending to have provider access. In targeted public web searches on **2026-12-06**, I found two published professional addresses among four founders searched: **Prukalpa Sankar** lists `p@atlan.com` on [her personal site](https://prukalpa.com/), which also identifies her as Atlan co-founder; [IN-SPACe's Pixxel profile](https://www.inspace.gov.in/sys_attachment.do?sys_id=48f6bc5087f8de50d66165350cbb353e&sysparm_viewer_id=792313e387e1b550de76a8660cbb357e&sysparm_viewer_table=kb_knowledge#page=68) names Awais Ahmed and lists `awais@pixxel.co.in` under key management. The same targeted searches did not surface published emails for Pratyush Kumar (Sarvam AI) or Arjun Maheswaran (Rowboat Labs); these are recorded as no result, not as proof that no address exists. The other three founders in the directory are marked not researched.
+
+That **2/4** observation is an exploratory result from a small, non-systematic search, not an estimate of email-finder success or address deliverability. Neither address was SMTP-tested or checked with a verification provider. Relay labels them **Published publicly**, never **Verified**. The app records evidence URL, source type, source confidence, date checked, finding, and limitations per person, and exports these fields alongside the address. People can add or remove entries; **Reset** restores the original seven-person sample and its seed research. I did not use a guessed company pattern or copy addresses from contact-data brokers.
+
+A larger, measured study would use the same distinction and record elapsed research time, search/provider used, credits consumed, results per attempt, and verification outcome for every founder. A real workflow would:
 
 1. Check the founder's company bio, press contact, or a public founder-authored page for an explicitly published professional contact channel.
-2. If none is published, use a reputable business email finder by founder name and company domain. Store the provider, retrieval time, match confidence, and source separately from the public profile.
-3. Verify the candidate address with the provider's verifier immediately before it becomes eligible to send. Discard invalid results, treat catch-all/unknown results as unverified, and never silently turn an inferred pattern into a “verified” status.
+2. If none is published, use a reputable business email finder by founder name and company domain. Store the provider, retrieval time, match confidence, and source separately from the public profile, and label the result **Inferred** until verification.
+3. Verify the candidate address with a provider immediately before it becomes eligible to send. Discard invalid results, treat catch-all/unknown results as unverified, and never silently turn an inferred pattern into a “verified” status. Keep provider and timestamp visible.
 4. Require the user to inspect the address and note, then use an opt-in mailbox integration with sensible send limits, bounce handling, and suppression/stop controls. Keep an unsubscribe/contact preference and deletion path.
 
 For a benchmark, Hunter's current Starter plan includes 2,000 credits/month at **US$49 month to month**, or US$34/month equivalent with annual billing (US$408 paid upfront). Email Finder uses one credit per address found and includes verification; no credit is used if it finds no result. Allocating the subscription cost evenly, 1,000 successful results are about **US$24.50** at the month-to-month rate or **US$17** at the annual rate. Those are quota-allocation estimates, not the checkout cost of a one-off batch: the month-to-month cash outlay is US$49, while annual billing requires US$408 upfront. Actual yield depends on how many named founders have a result; plans and prices can change. See [Hunter pricing](https://hunter.io/pricing/) and [Hunter's credit rules](https://help.hunter.io/en/articles/15921145-faqs-about-finding-emails-in-hunter).
@@ -70,7 +74,8 @@ At scale, costs would be driven less by draft generation than by maintaining cur
 - The sample spans established firms as well as younger companies; it is not a curated list of currently hiring startups.
 - Fit is keyword overlap. It does not understand skill depth, role requirements, availability, or nuanced company culture. The displayed score is a navigation aid, not a probability of response.
 - Company descriptions and fit rationales are short editorial summaries; the prototype does not store quote-level evidence or automatically refresh facts.
-- No resume parser, live database search, verified email, Gmail/Outlook integration, send scheduling, reply sync, or unsubscribe system is implemented.
+- The contact pilot searched four people manually. It found two publicly listed professional addresses and no result for two others, but did not measure research time, use a finder/verifier, or test deliverability. The remaining three founders have not been searched.
+- No resume parser, live database search, provider-verified email, Gmail/Outlook integration, send scheduling, reply sync, or unsubscribe system is implemented.
 - Outreach state is local to one browser and has no backup or multi-device sync.
 - “Mark sent” is explicitly a demo status, not an email action.
 
